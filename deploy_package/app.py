@@ -1,6 +1,11 @@
+import os
 import streamlit as st
 import pandas as pd
 import joblib
+
+# Folder tempat app.py ini berada (bukan folder kerja saat Streamlit dijalankan),
+# supaya file .pkl tetap ketemu walau app.py ada di dalam subfolder repo.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 st.set_page_config(
     page_title="Skrining Risiko Insomnia (ISI)",
@@ -23,8 +28,8 @@ def load_model():
     # Model & scaler sudah dilatih sebelumnya di notebook, di sini tinggal di-load
     # (tidak training ulang), jadi file model_svm_best.pkl & scaler.pkl WAJIB ada
     # sejajar dengan app.py.
-    model = joblib.load("model_svm_best.pkl")
-    scaler = joblib.load("scaler.pkl")
+    model = joblib.load(os.path.join(BASE_DIR, "model_svm_best.pkl"))
+    scaler = joblib.load(os.path.join(BASE_DIR, "scaler.pkl"))
     return model, scaler
 
 model, scaler = load_model()
