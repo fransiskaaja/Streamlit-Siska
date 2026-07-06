@@ -1,9 +1,6 @@
 import streamlit as st
 import pandas as pd
-import numpy as np
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
+import joblib
 
 st.set_page_config(
     page_title="Skrining Risiko Insomnia (ISI)",
@@ -11,7 +8,6 @@ st.set_page_config(
     layout="centered"
 )
 
-RANDOM_STATE = 42
 KOLOM_FITUR = [f"question{i}" for i in range(1, 8)]
 URUTAN_LABEL = [
     "Tidak Insomnia",
@@ -22,23 +18,16 @@ URUTAN_LABEL = [
 LABEL_TO_ANGKA = {label: i for i, label in enumerate(URUTAN_LABEL)}
 ANGKA_TO_LABEL = {i: label for label, i in LABEL_TO_ANGKA.items()}
 
-DATASET_PATH = "/content/drive/MyDrive/DATASET REVISIAN/isi_balanced.csv"
-
 @st.cache_resource
-def train_model():
-    df_sekunder = pd.read_csv(DATASET_PATH)
-    X = df_sekunder[KOLOM_FITUR].copy()
-    y = df_sekunder["label"].map(LABEL_TO_ANGKA).values
-    X_train, _, y_train, _ = train_test_split(
-        X, y, test_size=0.2, stratify=y, random_state=RANDOM_STATE
-    )
-    scaler = StandardScaler()
-    X_train_scaled = scaler.fit_transform(X_train)
-    model = SVC(kernel="rbf", probability=True, random_state=RANDOM_STATE, class_weight="balanced")
-    model.fit(X_train_scaled, y_train)
+def load_model():
+    # Model & scaler sudah dilatih sebelumnya di notebook, di sini tinggal di-load
+    # (tidak training ulang), jadi file model_svm_best.pkl & scaler.pkl WAJIB ada
+    # sejajar dengan app.py.
+    model = joblib.load("model_svm_best.pkl")
+    scaler = joblib.load("scaler.pkl")
     return model, scaler
 
-model, scaler = train_model()
+model, scaler = load_model()
 
 PERTANYAAN = [
     {"kode": "question1", "teks": "1. Seberapa berat kesulitan Anda untuk MEMULAI tidur?",
@@ -99,4 +88,4 @@ if submitted:
     st.info("⚠️ Hasil ini adalah **skrining awal**, bukan diagnosis medis. Konsultasikan ke tenaga profesional kesehatan jika gejala mengganggu.")
 
 st.divider()
-st.caption("Model: SVM (class_weight balanced). Dilatih otomatis dari isi_balanced.csv.")
+st.caption("Model: SVM (class_weight balanced). Model & scaler di-load dari file .pkl, tidak training ulang.")
